@@ -494,7 +494,7 @@
 
       let sent = false;
 
-      // Primary: Postmark via Netlify function
+      // Primary: Final Verse intake (api.finalverseco.com/fv/intake)
       try {
         const orderPayload = {
           deceased_name: data['name'] || '',
@@ -511,12 +511,13 @@
           payment_status: 'n/a',
           timestamp: new Date().toISOString(),
         };
-        const res = await fetch('/api/order-intake', {
+        // 2026-12-03: forms go to Final Verse intake (Telegram + email to Thomas, saved on the server)
+        const res = await fetch('https://api.finalverseco.com/fv/intake', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload)
+          body: JSON.stringify(Object.assign({ form: 'request' }, data, orderPayload, { requester_name: data['requester_name'] || '', page: location.href }))
         });
-        if (res.ok) sent = true;
+        if (res.ok && (await res.json()).ok) sent = true;
       } catch(err) {}
 
       // Backup: mailto link if function fails (silent fallback)

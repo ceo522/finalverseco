@@ -185,19 +185,26 @@
         localStorage.setItem('fv_contact_submissions', JSON.stringify(existing));
       } catch(_) {}
 
-      // Try sending to webhook — fail silently if not live
+      // 2026-12-03: send to Final Verse intake (Telegram + email to Thomas, saved on the server)
+      let ok = false;
       try {
         const ctrl = new AbortController();
-        setTimeout(() => ctrl.abort(), 2000);
-        await fetch('https://finalverse-backend.dortchenterprises.workers.dev/api/contact', {
+        setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch('https://api.finalverseco.com/fv/intake', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, subject, message }),
+          body: JSON.stringify({ form: 'contact', name, email, subject, message, page: location.href }),
           signal: ctrl.signal,
         });
-      } catch(_) { /* backend not live yet — submission saved to localStorage */ }
+        ok = res.ok && (await res.json()).ok;
+      } catch(_) {}
+      if (!ok) {
+        btn.textContent = 'Send Message'; btn.disabled = false;
+        errorEl.textContent = 'Sorry, that did not go through. Please call or text 877-877-0417 or email ceo@dortchai.com and we will take care of you right away.'; errorEl.style.display = 'block';
+        return;
+      }
 
-      // Always show success
+      // Show success
       document.getElementById('contact-form').style.display = 'none';
       document.getElementById('c-success').style.display = 'block';
     }

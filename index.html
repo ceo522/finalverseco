@@ -2472,17 +2472,18 @@
         orders.push(orderData);
         localStorage.setItem("fv_orders", JSON.stringify(orders));
 
-        // Try sending to webhook — fail silently if not live
+        // 2026-12-03: send to Final Verse intake (Telegram + email to Thomas, saved on the server)
+        // before going on to payment, so the details reach Thomas even if they don't pay.
         try {
           const ctrl = new AbortController();
-          setTimeout(() => ctrl.abort(), 2000);
-          await fetch("https://finalverse-backend.dortchenterprises.workers.dev/api/order", {
+          setTimeout(() => ctrl.abort(), 10000);
+          await fetch("https://api.finalverseco.com/fv/intake", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(orderData),
+            body: JSON.stringify(Object.assign({ form: "order", page: location.href }, orderData)),
             signal: ctrl.signal,
           });
-        } catch(_) { /* backend not live yet */ }
+        } catch(_) { /* still continue to payment */ }
 
         closeOrderModal();
 

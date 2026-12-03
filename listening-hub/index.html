@@ -1527,10 +1527,11 @@
 
       try {
         console.log('[FV] Email capture:', { email, ref: leadEntry.ref, songSearched: leadEntry.songSearched });
-        await fetch('https://hooks.finalverseco.com/capture', {
+        await fetch('https://api.finalverseco.com/fv/intake', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            form: 'hub-email',
             email,
             timestamp: leadEntry.timestamp,
             source: 'listening-hub',
